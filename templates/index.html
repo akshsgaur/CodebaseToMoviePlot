@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Educational Epic Movie Plot Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .hero {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 60px 0;
+            background: radial-gradient(circle at center, rgba(255,215,0,0.1) 0%, transparent 70%);
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffd700, #ff6b35, #f7931e, #ffd700);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .epic-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin: 10px 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            font-weight: 300;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            align-items: end;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #ffd700;
+        }
+        
+        .input-group input {
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #ffd700;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .generate-btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e, #ffd700);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 200px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.6);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid #ffd700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+        
+        .loading-stages {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        .results {
+            display: none;
+            margin-top: 40px;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .plot-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 107, 53, 0.1) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 50px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        
+        .plot-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffd700;
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            padding-bottom: 20px;
+        }
+        
+        .plot-content {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            text-align: justify;
+            color: #fff;
+        }
+        
+        .plot-content p {
+            margin-bottom: 20px;
+        }
+        
+        .plot-content strong {
+            color: #ffd700;
+        }
+        
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #ff6b6b;
+            text-align: center;
+        }
+        
+        .examples {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .examples h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+        
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .example-item {
+            background: rgba(255, 107, 53, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+        
+        .example-item:hover {
+            background: rgba(255, 107, 53, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .input-section, .plot-card {
+                padding: 20px;
+            }
+            
+            .plot-content {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>🎬 Educational Epic Plot Generator</h1>
+            <div class="epic-badge">Learn Through Epic Storytelling</div>
+            <p class="subtitle">Transform any GitHub repository into an epic movie plot that teaches you how large codebases work and are organized</p>
+        </div>
+
+        <div class="examples">
+            <h3>📚 Perfect for Learning About:</h3>
+            <div class="example-grid">
+                <div class="example-item" onclick="fillExample('scikit-learn', 'scikit-learn')">
+                    <strong>scikit-learn/scikit-learn</strong><br>
+                    <small>Machine Learning Library Architecture</small>
+                </div>
+                <div class="example-item" onclick="fillExample('facebook', 'react')">
+                    <strong>facebook/react</strong><br>
+                    <small>Frontend Framework Design</small>
+                </div>
+                <div class="example-item" onclick="fillExample('microsoft', 'vscode')">
+                    <strong>microsoft/vscode</strong><br>
+                    <small>Desktop Application Architecture</small>
+                </div>
+                <div class="example-item" onclick="fillExample('tensorflow', 'tensorflow')">
+                    <strong>tensorflow/tensorflow</strong><br>
+                    <small>Deep Learning Framework</small>
+                </div>
+                <div class="example-item" onclick="fillExample('torvalds', 'linux')">
+                    <strong>torvalds/linux</strong><br>
+                    <small>Operating System Design</small>
+                </div>
+                <div class="example-item" onclick="fillExample('nodejs', 'node')">
+                    <strong>nodejs/node</strong><br>
+                    <small>Runtime Environment Architecture</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <form id="plotForm">
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="owner">Repository Owner</label>
+                        <input type="text" id="owner" name="owner" placeholder="e.g., scikit-learn" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="repo">Repository Name</label>
+                        <input type="text" id="repo" name="repo" placeholder="e.g., scikit-learn" required>
+                    </div>
+                    <button type="submit" class="generate-btn" id="generateBtn">
+                        📚 Generate Epic Plot
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Analyzing Codebase Architecture...</div>
+            <div class="loading-stages">
+                <div id="stage">🔍 Deep repository analysis...</div>
+            </div>
+        </div>
+
+        <div class="error" id="error" style="display: none;">
+            <h3>⚠️ Epic Generation Failed</h3>
+            <p id="errorMessage"></p>
+        </div>
+
+        <div class="results" id="results">
+            <div class="plot-card">
+                <h2 class="plot-title">🎬 Your Educational Epic Plot</h2>
+                <div class="plot-content" id="plotContent">
+                    <!-- Plot content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('plotForm');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const error = document.getElementById('error');
+        const generateBtn = document.getElementById('generateBtn');
+        const stage = document.getElementById('stage');
+        const plotContent = document.getElementById('plotContent');
+
+        const loadingStages = [
+            "🔍 Deep repository analysis...",
+            "📊 Discovering code architecture...",
+            "🏗️ Mapping directory structure...",
+            "📁 Analyzing key files...",
+            "🧠 Understanding codebase patterns...",
+            "🎭 Crafting educational narrative...",
+            "🎬 Generating epic plot...",
+            "✨ Finalizing your learning adventure..."
+        ];
+
+        let stageIndex = 0;
+        let stageInterval;
+
+        function fillExample(owner, repo) {
+            document.getElementById('owner').value = owner;
+            document.getElementById('repo').value = repo;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const owner = document.getElementById('owner').value.trim();
+            const repo = document.getElementById('repo').value.trim();
+
+            if (!owner || !repo) {
+                showError('Please enter both repository owner and name');
+                return;
+            }
+
+            generateBtn.disabled = true;
+            generateBtn.textContent = '📚 Analyzing...';
+            showLoading();
+            hideError();
+            hideResults();
+
+            try {
+                const response = await fetch('/api/generate-epic-plot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ owner, repo })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to generate epic plot');
+                }
+
+                const data = await response.json();
+                console.log('Received data:', data);
+                displayPlot(data.epic_plot);
+                
+            } catch (err) {
+                console.error('Error:', err);
+                showError(err.message);
+            } finally {
+                hideLoading();
+                generateBtn.disabled = false;
+                generateBtn.textContent = '📚 Generate Epic Plot';
+            }
+        });
+
+        function showLoading() {
+            loading.classList.add('active');
+            stageIndex = 0;
+            updateStage();
+            
+            stageInterval = setInterval(() => {
+                stageIndex = (stageIndex + 1) % loadingStages.length;
+                updateStage();
+            }, 2500);
+        }
+
+        function hideLoading() {
+            loading.classList.remove('active');
+            if (stageInterval) {
+                clearInterval(stageInterval);
+            }
+        }
+
+        function updateStage() {
+            stage.textContent = loadingStages[stageIndex];
+        }
+
+        function showError(message) {
+            error.style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        function hideError() {
+            error.style.display = 'none';
+        }
+
+        function hideResults() {
+            results.classList.remove('active');
+        }
+
+        function displayPlot(plotText) {
+            // Format the plot text with proper paragraphs
+            const formattedPlot = plotText
+                .split('\n\n')
+                .map(paragraph => `<p>${paragraph.trim()}</p>`)
+                .join('');
+            
+            plotContent.innerHTML = formattedPlot;
+            results.classList.add('active');
+            results.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
